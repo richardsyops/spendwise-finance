@@ -1,11 +1,140 @@
 <!doctype html>
-<html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Understand spending, plan budgets and build savings habits with SpendWise."><title>SpendWise — Your money, in focus</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css"><script src="https://unpkg.com/lucide@latest"></script><script defer src="js/app.js"></script></head><body><div class="app-shell">
-<aside class="sidebar"><a class="brand" href="./"><span class="brand-icon"><i data-lucide="chart-no-axes-combined"></i></span>spendwise<span>.</span></a><small class="workspace">YOUR WORKSPACE</small><nav><a class="active" href="#overview"><i data-lucide="layout-dashboard"></i>Overview</a><a href="#transactions"><i data-lucide="arrow-left-right"></i>Transactions</a><a href="#budgets"><i data-lucide="chart-pie"></i>Budgets</a><a href="#goals"><i data-lucide="target"></i>Savings goals</a></nav><div class="spacer"></div><div class="tip"><i data-lucide="lightbulb"></i><b>A little clarity goes a long way.</b><p>Small, consistent check-ins make money decisions easier.</p></div><a class="lab-switch" data-lab-home href="../december-projects-hub/"><b>D/</b><span><strong>December Lab</strong><small>Back to product directory</small></span><i data-lucide="arrow-up-right"></i></a><small class="side-foot">INDEPENDENT PRODUCT CONCEPT · 2026</small></aside>
-<main class="main" id="overview"><header class="topbar"><div><small>Workspace <i data-lucide="chevron-right"></i> Overview</small><h1>Your money, in focus.</h1></div><div class="actions"><span class="demo">● DEMO WORKSPACE</span><button class="theme-toggle" aria-label="Switch to dark theme"><i data-lucide="moon"></i></button><span class="avatar">R</span></div></header>
-<section class="welcome"><div><small>DECEMBER 2026 · MONTHLY OVERVIEW</small><h2>A clearer picture starts here.</h2><p>Your sample financial snapshot. Add transactions, adjust budgets and track goals as you go.</p></div><button class="primary" id="open-transaction"><i data-lucide="plus"></i>Add transaction</button></section>
-<section class="metrics"><article class="metric balance"><div>Total balance <i data-lucide="wallet"></i></div><strong id="balance">₦248,500</strong><small>↗ 8.4% vs. last month</small></article><article class="metric"><div>Income this month <i data-lucide="arrow-down-left"></i></div><strong id="income">₦420,000</strong><small id="income-count">2 income entries</small></article><article class="metric"><div>Spent this month <i data-lucide="arrow-up-right"></i></div><strong id="spent">₦171,500</strong><small class="good">Within plan</small></article><article class="metric"><div>Saved so far <i data-lucide="piggy-bank"></i></div><strong id="saved">₦75,000</strong><small>17.8% of income</small></article></section>
-<section class="dashboard"><article class="panel" id="budgets"><div class="panel-head"><div><small>SPENDING OVERVIEW</small><h3>Where your money goes</h3><p>Category breakdown for this month</p></div><span class="select-label">This month <i data-lucide="chevron-down"></i></span></div><div class="spending-body"><div class="donut" id="donut"><div><b id="donut-total">₦171.5k</b><small>TOTAL SPENT</small></div></div><div class="legend" id="legend"></div></div></article><article class="panel"><div class="panel-head"><div><small>MONTHLY PLAN</small><h3>Budget health</h3><p>Keep your spending in check</p></div></div><div class="budget-number"><b id="budget-left">₦78,500</b><small>left from ₦250,000</small></div><div class="track"><i id="budget-bar"></i></div><div class="budget-meta"><span id="budget-percent">68.6% used</span><span>Monthly limit</span></div><hr><div class="budget-lines"><span>Spent <b id="budget-spent">₦171,500</b></span><span>Remaining <b id="budget-remain">₦78,500</b></span></div></article></section>
-<section class="panel transactions" id="transactions"><div class="panel-head"><div><small>RECENT ACTIVITY</small><h3>Transactions</h3><p>A running record of money in and out</p></div><div class="tools"><label class="search"><i data-lucide="search"></i><span class="sr-only">Search transactions</span><input id="transaction-search" type="search" placeholder="Search activity…"></label><div class="filters" role="group" aria-label="Filter transactions"><button class="active" data-filter="all" aria-pressed="true">All</button><button data-filter="expense" aria-pressed="false">Expenses</button><button data-filter="income" aria-pressed="false">Income</button></div></div></div><div class="table-wrap"><table><thead><tr><th>TRANSACTION</th><th>CATEGORY</th><th>DATE</th><th>TYPE</th><th class="right">AMOUNT</th><th></th></tr></thead><tbody id="rows"></tbody></table></div><p class="empty-table" id="empty-table" hidden>No transactions match this view.</p><div class="table-foot"><span id="row-count">Showing 10 transactions</span><button id="reset">Reset sample data</button></div></section>
-<section class="panel goals" id="goals"><div class="panel-head"><div><small>FUTURE YOU WILL THANK YOU</small><h3>Savings goals</h3><p>Give your next milestone a number</p></div><button class="outline" id="add-goal"><i data-lucide="plus"></i>New goal</button></div><div class="goal-grid" id="goal-grid"></div></section><footer class="footer"><span>SpendWise is an independent product concept. Demo data only.</span><b>YOUR MONEY, YOUR CALL.</b></footer></main></div>
-<dialog id="transaction-modal"><form id="transaction-form"><div class="modal-head"><div><small>NEW ACTIVITY</small><h2>Add a transaction</h2></div><button type="button" class="close" data-close="transaction" aria-label="Close"><i data-lucide="x"></i></button></div><label>Description<input name="description" required maxlength="60" placeholder="e.g. Groceries at the market"></label><div class="form-row"><label>Amount (₦)<input name="amount" type="number" min="1" required></label><label>Type<select name="type"><option value="expense">Expense</option><option value="income">Income</option></select></label></div><div class="form-row"><label>Category<select name="category"><option>Food</option><option>Transport</option><option>Utilities</option><option>Shopping</option><option>Health</option><option>Salary</option><option>Freelance</option><option>Other</option></select></label><label>Date<input name="date" type="date" required></label></div><div class="modal-actions"><button type="button" class="cancel" data-close="transaction">Cancel</button><button class="primary">Save transaction</button></div></form></dialog>
-<dialog id="goal-modal"><form id="goal-form"><div class="modal-head"><div><small>SAVE WITH PURPOSE</small><h2>Create a savings goal</h2></div><button type="button" class="close" data-close="goal" aria-label="Close"><i data-lucide="x"></i></button></div><label>Goal name<input name="name" required maxlength="45"></label><div class="form-row"><label>Target (₦)<input name="target" type="number" min="1" required></label><label>Already saved (₦)<input name="saved" type="number" min="0" value="0"></label></div><div class="modal-actions"><button type="button" class="cancel" data-close="goal">Cancel</button><button class="primary">Create goal</button></div></form></dialog><div id="toast" role="status" aria-live="polite"></div></body></html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="A clear view of your balance, spending, budget and savings.">
+  <title>SpendWise — Money, accounted for</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="./"><span class="brand-mark">s.</span><span>spendwise</span></a>
+    <nav aria-label="Main navigation">
+      <a class="active" href="#overview"><i data-lucide="layout-dashboard"></i>Overview</a>
+      <a href="#transactions"><i data-lucide="arrow-left-right"></i>Transactions</a>
+      <a href="#budgets"><i data-lucide="chart-no-axes-column-increasing"></i>Budget</a>
+      <a href="#goals"><i data-lucide="landmark"></i>Savings pots</a>
+    </nav>
+    <div class="sidebar-bottom">
+      <a class="lab-switch" data-lab-home href="../december-projects-hub/">
+        <span class="lab-mark">D/</span><span><b>December Lab</b><small>All products</small></span><i data-lucide="arrow-up-right"></i>
+      </a>
+      <small class="side-note">Independent product concept</small>
+    </div>
+  </aside>
+
+  <main class="main" id="overview">
+    <header class="topbar">
+      <div class="date-context"><span class="status-dot"></span> Personal account <span class="slash">/</span> December 2026</div>
+      <div class="top-actions">
+        <span class="demo-label">DEMO DATA</span>
+        <button class="theme-toggle" aria-label="Switch to dark theme"><i data-lucide="moon"></i></button>
+        <span class="avatar" aria-label="Account: Richard">R</span>
+      </div>
+    </header>
+
+    <section class="balance-hero">
+      <div class="balance-copy">
+        <p class="section-kicker">Available balance</p>
+        <h1 id="balance">₦266,600.00</h1>
+        <div class="balance-meta"><span class="trend"><i data-lucide="trending-up"></i> +12.4%</span><span>vs last month</span><span class="meta-divider"></span><span id="balance-account">Across your demo account</span></div>
+      </div>
+      <button class="primary" id="open-transaction"><i data-lucide="plus"></i> Add transaction</button>
+    </section>
+
+    <section class="quick-stats" aria-label="Monthly totals">
+      <div class="quick-stat"><span>Income this month</span><strong id="income">₦420,000</strong><small id="income-count">2 deposits</small></div>
+      <div class="quick-stat"><span>Spent this month</span><strong id="spent">₦153,400</strong><small class="neutral">Across 8 transactions</small></div>
+      <div class="quick-stat"><span>In savings pots</span><strong id="saved">₦320,000</strong><small class="neutral">3 active pots</small></div>
+    </section>
+
+    <section class="dashboard-grid">
+      <div class="primary-column">
+        <section class="section-block cashflow-section" aria-labelledby="cashflow-title">
+          <div class="section-heading">
+            <div><h2 id="cashflow-title">Cashflow</h2><p>Income and spending by week</p></div>
+            <span class="period-select">December 2026 <i data-lucide="chevron-down"></i></span>
+          </div>
+          <div class="chart-legend"><span><i class="legend-income"></i>Money in</span><span><i class="legend-expense"></i>Money out</span></div>
+          <div class="cashflow-chart" id="cashflow-chart" role="img" aria-label="Weekly income and expense bar chart"></div>
+          <div class="chart-foot"><span>Based on transactions recorded in December</span><span id="cashflow-net">Net +₦266,600</span></div>
+        </section>
+
+        <section class="section-block ledger-section" id="transactions" aria-labelledby="transactions-title">
+          <div class="section-heading ledger-heading">
+            <div><h2 id="transactions-title">Transactions</h2><p>Your latest account activity</p></div>
+            <div class="ledger-tools">
+              <label class="search"><i data-lucide="search"></i><span class="sr-only">Search transactions</span><input id="transaction-search" type="search" placeholder="Search"></label>
+              <div class="filters" role="group" aria-label="Filter transactions">
+                <button class="active" data-filter="all" aria-pressed="true">All</button>
+                <button data-filter="expense" aria-pressed="false">Out</button>
+                <button data-filter="income" aria-pressed="false">In</button>
+              </div>
+            </div>
+          </div>
+          <div class="transaction-list" id="rows"></div>
+          <p class="empty-table" id="empty-table" hidden>No transactions match this view.</p>
+          <div class="table-foot"><span id="row-count">Showing 10 transactions</span><button id="reset">Restore sample data</button></div>
+        </section>
+      </div>
+
+      <aside class="secondary-column">
+        <section class="section-block budget-section" id="budgets" aria-labelledby="budget-title">
+          <div class="section-heading">
+            <div><h2 id="budget-title">Monthly budget</h2><p>Spending limit · December</p></div>
+            <button class="icon-button" aria-label="Budget details"><i data-lucide="more-horizontal"></i></button>
+          </div>
+          <div class="budget-overview">
+            <div class="budget-ring" id="budget-ring" role="img" aria-label="Budget usage progress">
+              <div><strong id="budget-percent-ring">61%</strong><span>used</span></div>
+            </div>
+            <div class="budget-summary"><strong id="budget-left">₦96,600</strong><span>left to spend</span><small>of ₦250,000</small></div>
+          </div>
+          <div class="budget-details"><span><i class="detail-dot spent-dot"></i>Spent <b id="budget-spent">₦153,400</b></span><span><i class="detail-dot remaining-dot"></i>Remaining <b id="budget-remain">₦96,600</b></span></div>
+          <div class="budget-track"><i id="budget-bar"></i></div>
+          <p class="budget-note" id="budget-note">You have 39% of your monthly limit remaining.</p>
+        </section>
+
+        <section class="section-block pots-section" id="goals" aria-labelledby="pots-title">
+          <div class="section-heading">
+            <div><h2 id="pots-title">Savings pots</h2><p>Money set aside for a reason</p></div>
+            <button class="icon-button" id="add-goal" aria-label="Create savings pot"><i data-lucide="plus"></i></button>
+          </div>
+          <div class="pot-list" id="goal-grid"></div>
+        </section>
+
+        <div class="account-note"><i data-lucide="shield-check"></i><span><b>Your data stays in this browser.</b><small>This is a product demo. No bank account is connected.</small></span></div>
+      </aside>
+    </section>
+    <footer class="footer"><span>SpendWise is an independent product concept. Figures shown are sample data.</span><span>NGN <i data-lucide="chevron-down"></i></span></footer>
+  </main>
+</div>
+
+<dialog id="transaction-modal">
+  <form id="transaction-form">
+    <div class="modal-head"><div><h2>Add a transaction</h2><p>Record money in or out.</p></div><button type="button" class="close" data-close="transaction" aria-label="Close"><i data-lucide="x"></i></button></div>
+    <label>Description<input name="description" required maxlength="60" placeholder="e.g. Bolt Ride"></label>
+    <div class="form-row"><label>Amount (₦)<input name="amount" type="number" min="1" required></label><label>Type<select name="type"><option value="expense">Expense</option><option value="income">Income</option></select></label></div>
+    <div class="form-row"><label>Category<select name="category"><option>Food</option><option>Transport</option><option>Utilities</option><option>Shopping</option><option>Subscriptions</option><option>Health</option><option>Salary</option><option>Freelance</option><option>Other</option></select></label><label>Date<input name="date" type="date" required></label></div>
+    <div class="modal-actions"><button type="button" class="cancel" data-close="transaction">Cancel</button><button class="primary">Save transaction</button></div>
+  </form>
+</dialog>
+
+<dialog id="goal-modal">
+  <form id="goal-form">
+    <div class="modal-head"><div><h2>Create a savings pot</h2><p>Give a goal a name and target.</p></div><button type="button" class="close" data-close="goal" aria-label="Close"><i data-lucide="x"></i></button></div>
+    <label>Pot name<input name="name" required maxlength="45" placeholder="e.g. December rent"></label>
+    <div class="form-row"><label>Target (₦)<input name="target" type="number" min="1" required></label><label>Already saved (₦)<input name="saved" type="number" min="0" value="0"></label></div>
+    <div class="modal-actions"><button type="button" class="cancel" data-close="goal">Cancel</button><button class="primary">Create pot</button></div>
+  </form>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
