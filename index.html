@@ -170,5 +170,5 @@ document.addEventListener("DOMContentLoaded",()=>{
  function route(){let keyName=location.hash.startsWith("#/")?location.hash.slice(2).split("?")[0]:"";if(!cfg.tabs.some(t=>t[0]===keyName)){keyName="overview";history.replaceState(null,"","#/overview")}document.querySelectorAll(".mv-nav a").forEach(a=>{if(a.dataset.route===keyName)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});const overviewView=keyName==="overview";legacy.classList.toggle("mv-hidden",!overviewView);panel.classList.toggle("mv-hidden",overviewView);if(overviewView){document.querySelector(".sidebar nav a")?.classList.add("active")}else render(keyName)}
  window.addEventListener("hashchange",route);route();
 });
-</script></body>
+</script><script defer src="js/lab-backup.js" data-app="spendwise" data-prefix="spendwise"></script></body>
 </html>
