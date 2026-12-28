@@ -97,8 +97,26 @@ const tx=document.querySelector("#transaction-modal"),goal=document.querySelecto
 document.querySelector("#open-transaction").addEventListener("click",()=>{txForm.reset();txForm.elements.date.value=new Date().toISOString().slice(0,10);tx.showModal()});
 document.querySelector("#add-goal").addEventListener("click",()=>goal.showModal());
 document.querySelectorAll("[data-close]").forEach(button=>button.addEventListener("click",()=> (button.dataset.close==="transaction"?tx:goal).close()));
-txForm.addEventListener("submit",event=>{event.preventDefault();const form=new FormData(txForm);state.transactions.push({id:Date.now(),name:form.get("description").trim(),amount:Number(form.get("amount")),type:form.get("type"),category:form.get("category"),date:form.get("date")});persist();renderAll();tx.close();toast("Transaction added.")});
-goalForm.addEventListener("submit",event=>{event.preventDefault();const form=new FormData(goalForm),target=Number(form.get("target")),saved=Number(form.get("saved"));if(!target||saved>target){toast("Saved amount must not exceed the target.");return}state.goals.push({id:Date.now(),name:form.get("name").trim(),target,saved,icon:"target"});persist();renderAll();goalForm.reset();goal.close();toast("Savings pot created.")});
+txForm.addEventListener("submit",event=>{
+ event.preventDefault();
+ const form=new FormData(txForm),description=String(form.get("description")||"").trim(),amount=Number(form.get("amount")),type=form.get("type"),category=form.get("category"),date=form.get("date");
+ if(!description||!Number.isFinite(amount)||amount<=0||!["income","expense"].includes(type)||!categories[category]||!date||Number.isNaN(Date.parse(date))){
+  toast("Enter a description, valid amount, category and date.");
+  return;
+ }
+ state.transactions.push({id:Date.now(),name:description,amount,type,category,date});
+ persist();renderAll();tx.close();toast("Transaction added.");
+});
+goalForm.addEventListener("submit",event=>{
+ event.preventDefault();
+ const form=new FormData(goalForm),name=String(form.get("name")||"").trim(),target=Number(form.get("target")),saved=Number(form.get("saved"));
+ if(!name||!Number.isFinite(target)||target<=0||!Number.isFinite(saved)||saved<0||saved>target){
+  toast("Enter a valid goal and a saved amount between zero and its target.");
+  return;
+ }
+ state.goals.push({id:Date.now(),name,target,saved,icon:"target"});
+ persist();renderAll();goalForm.reset();goal.close();toast("Savings pot created.");
+});
 document.querySelectorAll("[data-filter]").forEach(button=>button.addEventListener("click",()=>{filter=button.dataset.filter;document.querySelectorAll("[data-filter]").forEach(item=>{const active=item===button;item.classList.toggle("active",active);item.setAttribute("aria-pressed",String(active))});renderRows()}));
 document.querySelector("#transaction-search").addEventListener("input",renderRows);
 document.querySelector("#reset").addEventListener("click",()=>{state=structuredClone(seed);persist();filter="all";document.querySelector("#transaction-search").value="";document.querySelectorAll("[data-filter]").forEach(button=>{const active=button.dataset.filter==="all";button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active))});renderAll();toast("Sample data restored.")});
