@@ -33,6 +33,27 @@ const money=n=>new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",mi
 const BUDGET=250000;
 function persist(){try{localStorage.setItem(STORAGE,JSON.stringify(state))}catch(e){toast("Browser storage is unavailable.")}}
 const categories={Food:{icon:"utensils",mark:"FO"},Transport:{icon:"car-front",mark:"TR"},Utilities:{icon:"zap",mark:"UT"},Shopping:{icon:"shopping-bag",mark:"SH"},Subscriptions:{icon:"monitor",mark:"FI"},Health:{icon:"heart-pulse",mark:"HE"},Salary:{icon:"wallet",mark:"SA"},Freelance:{icon:"laptop",mark:"PA"},Other:{icon:"circle-dollar-sign",mark:"OT"}};
+const GOAL_ICONS=["target","laptop","shield-check","graduation-cap"];
+function validDate(value){
+ if(typeof value!=="string"||!/^([0-9]{4})-([0-9]{2})-([0-9]{2})$/.test(value))return false;
+ const date=new Date(value+"T00:00:00Z");
+ return !Number.isNaN(date.getTime())&&date.toISOString().slice(0,10)===value;
+}
+function validTransaction(item){
+ return !!item&&typeof item==="object"&&!Array.isArray(item)&&Number.isSafeInteger(item.id)&&item.id>0&&typeof item.name==="string"&&item.name.trim().length>0&&item.name.length<=120&&Number.isFinite(item.amount)&&item.amount>0&&["income","expense"].includes(item.type)&&Object.prototype.hasOwnProperty.call(categories,item.category)&&validDate(item.date);
+}
+function validGoal(item){
+ return !!item&&typeof item==="object"&&!Array.isArray(item)&&Number.isSafeInteger(item.id)&&item.id>0&&typeof item.name==="string"&&item.name.trim().length>0&&item.name.length<=80&&Number.isFinite(item.target)&&item.target>0&&Number.isFinite(item.saved)&&item.saved>=0&&item.saved<=item.target&&GOAL_ICONS.includes(item.icon);
+}
+function normalizeState(saved){
+ if(!saved||typeof saved!=="object"||Array.isArray(saved))return structuredClone(seed);
+ return{
+  transactions:Array.isArray(saved.transactions)?saved.transactions.filter(validTransaction).map(item=>({...item})):structuredClone(seed.transactions),
+  goals:Array.isArray(saved.goals)?saved.goals.filter(validGoal).map(item=>({...item})):structuredClone(seed.goals)
+ };
+}
+state=normalizeState(state);
+persist();
 function renderMetrics(){
  const income=sum("income"),spent=sum("expense"),saved=state.goals.reduce((total,g)=>total+Number(g.saved),0),left=Math.max(0,BUDGET-spent),used=Math.min(100,spent/BUDGET*100),balance=income-spent;
  document.querySelector("#income").textContent=money(income);document.querySelector("#spent").textContent=money(spent);document.querySelector("#balance").textContent=money(balance);document.querySelector("#saved").textContent=money(saved);
@@ -100,21 +121,21 @@ document.querySelectorAll("[data-close]").forEach(button=>button.addEventListene
 txForm.addEventListener("submit",event=>{
  event.preventDefault();
  const form=new FormData(txForm),description=String(form.get("description")||"").trim(),amount=Number(form.get("amount")),type=form.get("type"),category=form.get("category"),date=form.get("date");
- if(!description||!Number.isFinite(amount)||amount<=0||!["income","expense"].includes(type)||!categories[category]||!date||Number.isNaN(Date.parse(date))){
+ if(!description||description.length>120||!Number.isFinite(amount)||amount<=0||!["income","expense"].includes(type)||!categories[category]||!validDate(date)){
   toast("Enter a description, valid amount, category and date.");
   return;
  }
- state.transactions.push({id:Date.now(),name:description,amount,type,category,date});
+ state.transactions.push({id:Date.now()+state.transactions.length,name:description,amount,type,category,date});
  persist();renderAll();tx.close();toast("Transaction added.");
 });
 goalForm.addEventListener("submit",event=>{
  event.preventDefault();
  const form=new FormData(goalForm),name=String(form.get("name")||"").trim(),target=Number(form.get("target")),saved=Number(form.get("saved"));
- if(!name||!Number.isFinite(target)||target<=0||!Number.isFinite(saved)||saved<0||saved>target){
+ if(!name||name.length>80||!Number.isFinite(target)||target<=0||!Number.isFinite(saved)||saved<0||saved>target){
   toast("Enter a valid goal and a saved amount between zero and its target.");
   return;
  }
- state.goals.push({id:Date.now(),name,target,saved,icon:"target"});
+ state.goals.push({id:Date.now()+state.goals.length,name,target,saved,icon:"target"});
  persist();renderAll();goalForm.reset();goal.close();toast("Savings pot created.");
 });
 document.querySelectorAll("[data-filter]").forEach(button=>button.addEventListener("click",()=>{filter=button.dataset.filter;document.querySelectorAll("[data-filter]").forEach(item=>{const active=item===button;item.classList.toggle("active",active);item.setAttribute("aria-pressed",String(active))});renderRows()}));
