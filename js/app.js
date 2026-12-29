@@ -59,7 +59,7 @@ state=normalizeState(state);
 persist();
 function renderMetrics(){
  const monthRows=spendwiseMonthTransactions(),income=monthRows.filter(x=>x.type==="income").reduce((total,x)=>total+Number(x.amount),0),spent=monthRows.filter(x=>x.type==="expense").reduce((total,x)=>total+Number(x.amount),0),saved=state.goals.reduce((total,g)=>total+Number(g.saved),0),left=Math.max(0,BUDGET-spent),used=Math.min(100,spent/BUDGET*100),balance=income-spent,monthLabel=spendwiseMonthLabel(spendwiseReportMonth());
- document.querySelector(".date-context").textContent="Personal account / "+monthLabel;document.querySelector(".period-select").textContent=monthLabel;document.querySelector("#budget-title").parentElement.querySelector("p").textContent="Spending limit · "+monthLabel;
+ const dateContext=document.querySelector(".date-context"),periodSelect=document.querySelector(".period-select");dateContext.lastChild.textContent=" "+monthLabel;periodSelect.firstChild.textContent=monthLabel+" ";document.querySelector("#budget-title").parentElement.querySelector("p").textContent="Spending limit · "+monthLabel;
  document.querySelector("#income").textContent=money(income);document.querySelector("#spent").textContent=money(spent);document.querySelector("#balance").textContent=money(balance);document.querySelector("#saved").textContent=money(saved);
  document.querySelector("#income-count").textContent=state.transactions.filter(x=>x.type==="income").length+" deposits";
  document.querySelector("#budget-left").textContent=compact(left);document.querySelector("#budget-remain").textContent=compact(left);document.querySelector("#budget-spent").textContent=compact(spent);
