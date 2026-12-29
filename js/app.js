@@ -30,6 +30,9 @@ const STORAGE="spendwise-dashboard-v2",seed={
 };
 let state;try{const saved=JSON.parse(localStorage.getItem(STORAGE)||"null");state=saved&&Array.isArray(saved.transactions)&&Array.isArray(saved.goals)?saved:structuredClone(seed)}catch(e){state=structuredClone(seed)}
 const money=n=>new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",minimumFractionDigits:2,maximumFractionDigits:2}).format(n),compact=n=>"₦"+(n>=1000000?(n/1e6).toFixed(1)+"m":n>=1000?(n/1000).toFixed(n>=100000?0:1)+"k":n),sum=type=>state.transactions.filter(x=>x.type===type).reduce((total,x)=>total+Number(x.amount),0);
+const spendwiseReportMonth=()=>state.transactions.reduce((latest,item)=>item.date.slice(0,7)>latest?item.date.slice(0,7):latest,"")||new Date().toISOString().slice(0,7);
+const spendwiseMonthLabel=month=>new Date(month+"-01T12:00:00").toLocaleDateString("en-NG",{month:"long",year:"numeric"});
+const spendwiseMonthTransactions=()=>state.transactions.filter(item=>item.date.slice(0,7)===spendwiseReportMonth());
 const BUDGET=250000;
 function persist(){try{localStorage.setItem(STORAGE,JSON.stringify(state))}catch(e){toast("Browser storage is unavailable.")}}
 const categories={Food:{icon:"utensils",mark:"FO"},Transport:{icon:"car-front",mark:"TR"},Utilities:{icon:"zap",mark:"UT"},Shopping:{icon:"shopping-bag",mark:"SH"},Subscriptions:{icon:"monitor",mark:"FI"},Health:{icon:"heart-pulse",mark:"HE"},Salary:{icon:"wallet",mark:"SA"},Freelance:{icon:"laptop",mark:"PA"},Other:{icon:"circle-dollar-sign",mark:"OT"}};
@@ -55,7 +58,8 @@ function normalizeState(saved){
 state=normalizeState(state);
 persist();
 function renderMetrics(){
- const income=sum("income"),spent=sum("expense"),saved=state.goals.reduce((total,g)=>total+Number(g.saved),0),left=Math.max(0,BUDGET-spent),used=Math.min(100,spent/BUDGET*100),balance=income-spent;
+ const monthRows=spendwiseMonthTransactions(),income=monthRows.filter(x=>x.type==="income").reduce((total,x)=>total+Number(x.amount),0),spent=monthRows.filter(x=>x.type==="expense").reduce((total,x)=>total+Number(x.amount),0),saved=state.goals.reduce((total,g)=>total+Number(g.saved),0),left=Math.max(0,BUDGET-spent),used=Math.min(100,spent/BUDGET*100),balance=income-spent,monthLabel=spendwiseMonthLabel(spendwiseReportMonth());
+ document.querySelector(".date-context").textContent="Personal account / "+monthLabel;document.querySelector(".period-select").textContent=monthLabel;
  document.querySelector("#income").textContent=money(income);document.querySelector("#spent").textContent=money(spent);document.querySelector("#balance").textContent=money(balance);document.querySelector("#saved").textContent=money(saved);
  document.querySelector("#income-count").textContent=state.transactions.filter(x=>x.type==="income").length+" deposits";
  document.querySelector("#budget-left").textContent=compact(left);document.querySelector("#budget-remain").textContent=compact(left);document.querySelector("#budget-spent").textContent=compact(spent);
@@ -69,7 +73,7 @@ function renderMetrics(){
 function renderCashflow(){
  const host=document.querySelector("#cashflow-chart");host.replaceChildren();
  const weeks=[{label:"1–7 Dec",start:1,end:7},{label:"8–14 Dec",start:8,end:14},{label:"15–21 Dec",start:15,end:21},{label:"22–31 Dec",start:22,end:31}];
- const values=weeks.map(week=>{const tx=state.transactions.filter(item=>{const day=Number(item.date.slice(8,10));return day>=week.start&&day<=week.end});return {label:week.label,income:tx.filter(x=>x.type==="income").reduce((s,x)=>s+Number(x.amount),0),expense:tx.filter(x=>x.type==="expense").reduce((s,x)=>s+Number(x.amount),0)}});
+ const values=weeks.map(week=>{const tx=spendwiseMonthTransactions().filter(item=>{const day=Number(item.date.slice(8,10));return day>=week.start&&day<=week.end});return {label:week.label,income:tx.filter(x=>x.type==="income").reduce((s,x)=>s+Number(x.amount),0),expense:tx.filter(x=>x.type==="expense").reduce((s,x)=>s+Number(x.amount),0)}});
  const max=Math.max(1,...values.flatMap(x=>[x.income,x.expense]));
  values.forEach(week=>{
   const column=document.createElement("div");column.className="week-column";
